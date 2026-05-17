@@ -1,0 +1,11 @@
+numpy>=1.26.0,<2.0
+pandas>=2.2.2,<2.3
+Pillow
+scikit-image
+scikit-learn
+matplotlib
+PyYAML
+dvc[gdrive]
+
+# Official TensorFlow GPU path for Linux / WSL2.
+tensorflow[and-cuda]

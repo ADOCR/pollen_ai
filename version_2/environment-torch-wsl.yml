@@ -1,0 +1,8 @@
+name: pollen-ai-torch
+channels:
+  - conda-forge
+dependencies:
+  - python=3.11
+  - pip
+  - pip:
+      - -r requirements-torch-wsl.txt

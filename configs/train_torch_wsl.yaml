@@ -1,0 +1,39 @@
+experiment:
+  name: torch_efficientnetv2_b0
+  seed: 20
+  notes: "Modern PyTorch/timm baseline for thesis comparison on RTX 3070."
+
+data:
+  dataset_dir: "/mnt/e/Universidad/11_Proyectos IA/Pollen tutorial/training_data"
+  image_extension: png
+  output_dir: results/torch_efficientnetv2_b0
+
+model:
+  # Good RTX 3070 starting points:
+  # - tf_efficientnetv2_b0.in1k: efficient baseline
+  # - convnext_tiny.in12k_ft_in1k: stronger texture model, more VRAM
+  # - resnet50.a1_in1k: classic modern baseline
+  name: tf_efficientnetv2_b0.in1k
+  image_size: 224
+  pretrained: true
+
+training:
+  batch_size: 16
+  epochs: 80
+  learning_rate: 0.0003
+  weight_decay: 0.0001
+  patience: 15
+  validation_size: 0.15
+  test_size: 0.15
+  num_workers: 4
+  mixed_precision: true
+  class_weights: true
+  freeze_backbone_epochs: 3
+  max_samples_per_class: null
+
+augmentation:
+  horizontal_flip: true
+  vertical_flip: true
+  rotate_limit: 180
+  brightness_contrast: true
+  coarse_dropout: true

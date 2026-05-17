@@ -1,0 +1,45 @@
+prediction:
+  input_dir: fossil_test_sample
+  output_dir: images_post_class
+  resolution: 128
+  threshold: 0.7
+
+checkpoints:
+  level_1: level_1
+  abb_pic: abb_pic
+  acer: acer
+  alnus: alnus_shallow
+  pinus: pinus
+  tricolp: tricolp
+  triporate: triporate
+
+temperatures:
+  level_1: 0.195
+  abb_pic_mix: 0.345
+  pinus_mix: 0.348
+  tricolp_mix: 0.486
+  tripor_mix: 0.278
+  acer_mix: 0.403
+  alnus_mix: 0.309
+
+hierarchy:
+  abb_pic_mix:
+    - abies_b
+    - picea_mix
+  pinus_mix:
+    - pinus_b_mix
+    - pinus_s
+  tricolp_mix:
+    - acer_mix
+    - quercus_r
+  tripor_mix:
+    - alnus_mix
+    - betula_mix
+    - corylus_c
+    - eucalyptus
+  acer_mix:
+    - acer_r
+    - acer_s
+  alnus_mix:
+    - alnus_c
+    - alnus_r

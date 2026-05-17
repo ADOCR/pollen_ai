@@ -1,0 +1,44 @@
+experiment:
+  name: triporate
+  seed: 20
+  notes: >
+    Triporate WSL2 GPU - v2 optimizado.
+    Hardware: RTX 3070 (8 GB VRAM), Ryzen 5 4600G, 32 GB RAM.
+    Incremento de max_samples_per_class de 110 → 900 para aprovechar
+    el dataset completo (limitado por eucalyptus con 920 imgs).
+    batch_size sube a 32; VGG16@128px es ligero en VRAM y el overhead
+    de TF/CUDA ya consume ~5.5 GB, el modelo en si usa ~200 MB.
+    validation_size sube a 0.15 para tener ~405 imgs de validacion
+    en lugar de las ~38 anteriores, lo que da metricas estables.
+ 
+data:
+  dataset_dir: "/mnt/e/Universidad/11_Proyectos IA/Pollen tutorial/training_data"
+  image_extension: png
+  output_dir: results/triporate
+ 
+model:
+  resolution: 128
+  architecture: vgg16_custom_head
+  activation: softmax
+  deep_head: true
+  classes:
+    - alnus_mix
+    - betula_mix
+    - corylus_c
+    - eucalyptus
+ 
+training:
+  # 4 clases x 900 = 3,600 imgs efectivas
+  # test  15% → ~540 imgs
+  # val   15% → ~459 imgs  (antes eran ~38, ahora metricas confiables)
+  # train 70% → ~2,520 imgs / 32 = ~79 steps/epoch
+  max_samples_per_class: 900
+  batch_size: 32
+  epochs: 600
+  test_size: 0.15
+  validation_size: 0.15
+  threshold: 0.7
+  checkpoint_dir: checkpoints_saves/triporate
+ 
+runtime:
+  mixed_precision: true

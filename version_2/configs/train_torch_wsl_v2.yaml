@@ -1,0 +1,80 @@
+experiment:
+  name: triporate_torch_v2
+  # Semilla fija: permite repetir el split y comparar resultados con justicia.
+  seed: 20
+  notes: >
+    PyTorch/timm con EfficientNetV2-S. RTX 3070 (8GB VRAM), Ryzen 5 4600G, 32GB RAM.
+    Split estratificado, class weights, label smoothing, cosine annealing,
+    augmentation para microscopia, umbral de rechazo y Grad-CAM opcional.
+
+data:
+  # Ruta WSL del dataset real. En Windows puro esta ruta no funciona.
+  dataset_dir: "/mnt/e/Universidad/11_Proyectos IA/Pollen tutorial/training_data"
+  image_extension: png
+  # Todos los reportes y modelos de la v2 quedan dentro de version_2/results.
+  output_dir: results/triporate_torch_v2
+  # Balancea el experimento usando como maximo esta cantidad por clase.
+  max_samples_per_class: 900
+  # 15% prueba final, 15% validacion y el resto entrenamiento.
+  test_size: 0.15
+  validation_size: 0.15
+
+model:
+  # 128 conserva bajo el uso de VRAM en la RTX 3070 de 8GB.
+  resolution: 128
+  architecture: efficientnetv2_s
+  # Usa pesos ya aprendidos en ImageNet para no entrenar desde cero.
+  pretrained: true
+  drop_rate: 0.3
+  drop_path_rate: 0.2
+  classes:
+    - alnus_mix
+    - betula_mix
+    - corylus_c
+    - eucalyptus
+
+training:
+  # Si vuelve a faltar VRAM, bajar a 8. Si sobra, probar 24 o 32.
+  batch_size: 16
+  epochs: 600
+  # Fase 1: cabeza. Fase 2: ultimos bloques. Fase 3: modelo completo.
+  phase_epochs: [10, 20, 570]
+  learning_rate: 0.001
+  weight_decay: 0.0001
+  # Suaviza etiquetas para reducir sobreconfianza del modelo.
+  label_smoothing: 0.1
+  # Debajo de este nivel de confianza se reporta "indeterminado".
+  threshold: 0.70
+  scheduler: cosine_warm_restarts
+  scheduler_T0: 30
+  scheduler_T_mult: 2
+  checkpoint_dir: results/triporate_torch_v2
+  # Si validacion no mejora durante 40 epocas, se detiene.
+  patience: 40
+  # Compensa clases con menos imagenes.
+  class_weights: true
+
+augmentation:
+  # Aumentos pensados para microscopio: rotacion, volteo, recorte y cambios leves de color.
+  horizontal_flip: true
+  vertical_flip: true
+  random_resized_crop: true
+  crop_scale: [0.85, 1.0]
+  rotate_limit: 180
+  color_jitter: true
+  gaussian_blur: true
+
+runtime:
+  # mixed_precision acelera en GPU y reduce memoria usando float16 donde conviene.
+  mixed_precision: true
+  num_workers: 2
+  pin_memory: true
+  # false suele dar mas velocidad en GPU; true seria mas repetible pero mas lento.
+  deterministic: false
+
+evaluation:
+  # Activar solo cuando se quieran imagenes explicativas; consume tiempo y memoria.
+  generate_gradcam: false
+  max_error_gradcams: null
+  max_low_confidence_gradcams: 20
+  figure_dpi: 180

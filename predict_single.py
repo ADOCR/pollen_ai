@@ -2,7 +2,10 @@ import tensorflow as tf
 
 from tensorflow.keras.preprocessing.image import ImageDataGenerator
 
-tf.enable_eager_execution() #Parce que TF version <2.0 
+if hasattr(tf, "enable_eager_execution"):
+    tf.enable_eager_execution() #Parce que TF version <2.0
+else:
+    tf.compat.v1.enable_eager_execution()
 
 import numpy as np #funky array stuff
 import os #permet os based operations/querries
@@ -75,7 +78,7 @@ lbl_pretty = (
 # Definition of process_image
 def process_image(filename, width):
     im = Image.open(filename).convert('RGB')                       # open and convert to greyscale
-    im = np.asarray(im, dtype=np.float)                          # numpy array
+    im = np.asarray(im, dtype=np.float32)                        # numpy array
     im_shape = im.shape
     im = resize(im, [width, width], order=1 , mode="constant")    # resize using linear interpolation, replace mode='reflect' by 'constant' otherwise error message 
     im = np.divide(im, 255)                                      # divide to put in range [0 - 1] --- Tensorflow works with values between 0-1

@@ -1,0 +1,29 @@
+experiment:
+  name: triporate
+  seed: 20
+  notes: "Triporate branch training configuration for thesis experiments."
+
+data:
+  dataset_dir: "E:/Universidad/11_Proyectos IA/Pollen tutorial/training_data"
+  image_extension: png
+  output_dir: results/triporate
+
+model:
+  resolution: 128
+  architecture: vgg16_custom_head
+  activation: softmax
+  deep_head: true
+  classes:
+    - alnus_mix
+    - betula_mix
+    - corylus_c
+    - eucalyptus
+
+training:
+  max_samples_per_class: 110
+  batch_size: 32
+  epochs: 600
+  test_size: 0.15
+  validation_size: 0.10
+  threshold: 0.7
+  checkpoint_dir: checkpoints_saves/triporate

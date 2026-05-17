@@ -3,7 +3,10 @@
 # =============================================================================
 
 import tensorflow as tf
-tf.enable_eager_execution() #Because TF version <2.0 
+if hasattr(tf, "enable_eager_execution"):
+    tf.enable_eager_execution() #Because TF version <2.0
+else:
+    tf.compat.v1.enable_eager_execution()
 from tensorflow.keras.preprocessing.image import ImageDataGenerator
 import numpy as np
 import os
@@ -106,7 +109,7 @@ if will_save == True and os.path.exists(os.getcwd()+"/checkpoints_saves/"+
     if overwrite_check != "y": 
         sys.exit('Error : Checkpoint folder already exists. Aborting')
     else:
-        directory_wipe = glob.glob(os.getcwd()+"checkpoints_saves/"+
+        directory_wipe = glob.glob(os.getcwd()+"/checkpoints_saves/"+
                                    checkpoint_no+"/*")
         for f in directory_wipe:         
             os.remove(f)
@@ -148,7 +151,7 @@ def process_image(filename, width):
 
     """
     im = Image.open(filename).convert('RGB')                       # open and convert to greyscale
-    im = np.asarray(im, dtype=np.float)                          # numpy array
+    im = np.asarray(im, dtype=np.float32)                        # numpy array
     im = resize(im, [width, width], order=1 , mode="constant")    # resize using linear interpolation, replace mode='reflect' by 'constant' otherwise error message 
     im = np.divide(im, 255)                                      # divide to put in range [0 - 1] --- Tensorflow works with values between 0-1
     #im = np.expand_dims(im, axis=2)                             #4dimension: allows BATCH SIZE 1 // I don't think this is bad
@@ -707,8 +710,14 @@ predict_non_int = model.predict(val_images)
 # Disable eager execution for compatibility; reset the graph
 # You will have to restart the kernel before running the script again
 
-tf.disable_eager_execution()
-tf.reset_default_graph()
+if hasattr(tf, "disable_eager_execution"):
+    tf.disable_eager_execution()
+else:
+    tf.compat.v1.disable_eager_execution()
+if hasattr(tf, "reset_default_graph"):
+    tf.reset_default_graph()
+else:
+    tf.compat.v1.reset_default_graph()
 
 temperature, scld_predict, scld_per = temp_scaling(predict_non_int, 
                                                   val_labels, tf.Session(), maxiter=50)
