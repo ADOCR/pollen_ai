@@ -20,13 +20,13 @@ version_2/
 Usa Ubuntu/WSL, no PowerShell. El prompt debe verse parecido a:
 
 ```bash
-(pollen-ai-wsl) adoni@ADO-RYZEN:/mnt/c/Users/...$
+(pollen-ai-wsl) user:/mnt/c/Users/...$
 ```
 
 Entra al subproyecto v2:
 
 ```bash
-cd "/mnt/c/Users/adoni/Documents/Codex/2026-05-16/https-github-com-adocr-pollen-ai"
+cd "/mnt/c/Users/user/https-github-com-adocr-pollen-ai"
 cd version_2
 ```
 
